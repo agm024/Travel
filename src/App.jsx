@@ -9,6 +9,7 @@ import {
   useParams,
   useSearchParams,
 } from 'react-router-dom'
+import { siteContent as fallbackSiteContent } from './data/content'
 import { fetchTravelContent } from './lib/sanity'
 
 const shellClass = 'mx-auto w-full max-w-6xl px-4 sm:px-6 lg:px-8'
@@ -30,8 +31,7 @@ const buildPackagesPath = (destination, month) => {
 }
 
 function App() {
-  const [siteContent, setSiteContent] = useState(null)
-  const [status, setStatus] = useState('loading')
+  const [siteContent, setSiteContent] = useState(fallbackSiteContent)
 
   useEffect(() => {
     let active = true
@@ -43,7 +43,6 @@ function App() {
         }
 
         setSiteContent(nextContent)
-        setStatus('ready')
       })
       .catch((error) => {
         if (!active) {
@@ -51,21 +50,12 @@ function App() {
         }
 
         console.error('Failed to load Sanity content', error)
-        setStatus('error')
       })
 
     return () => {
       active = false
     }
   }, [])
-
-  if (status === 'loading') {
-    return <LoadingScreen />
-  }
-
-  if (status === 'error' || !siteContent) {
-    return <ErrorScreen />
-  }
 
   return (
     <SiteContentContext.Provider value={siteContent}>
@@ -107,7 +97,7 @@ function AppShell() {
         href={siteContent.contact.whatsapp}
         target="_blank"
         rel="noreferrer"
-        aria-label="Chat with Travel Luxe on WhatsApp"
+        aria-label="Chat with Fly With Ranjita on WhatsApp"
         className="fixed bottom-5 right-5 inline-flex h-14 w-14 items-center justify-center rounded-full bg-emerald-500 text-2xl text-white shadow-[0_18px_40px_rgba(16,185,129,0.35)] transition hover:-translate-y-1 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-emerald-500"
       >
         💬
@@ -164,32 +154,6 @@ function SuccessToast({ message }) {
   )
 }
 
-function LoadingScreen() {
-  return (
-    <div className="flex min-h-screen items-center justify-center px-4 text-slate-800">
-      <div className="w-full max-w-3xl space-y-4 rounded-[2rem] border border-white/70 bg-white/80 px-8 py-6 shadow-[0_18px_45px_rgba(15,23,42,0.06)]">
-        <p className="font-semibold">Loading Your Website</p>
-        <div className="h-3 w-full animate-pulse rounded-full bg-slate-200" />
-        <div className="h-3 w-4/5 animate-pulse rounded-full bg-slate-200" />
-        <div className="h-44 w-full animate-pulse rounded-[1.5rem] bg-slate-200" />
-      </div>
-    </div>
-  )
-}
-
-function ErrorScreen() {
-  return (
-    <div className="flex min-h-screen items-center justify-center px-4 text-slate-800">
-      <div className="max-w-xl rounded-[2rem] border border-rose-200 bg-white/90 px-8 py-6 shadow-[0_18px_45px_rgba(15,23,42,0.06)]">
-        <h1 className="text-2xl font-semibold text-slate-950">Sanity content could not load</h1>
-        <p className="mt-3 leading-7 text-slate-600">
-          Check that your Sanity environment variables are set in a <code>.env</code> file and that the project has published documents.
-        </p>
-      </div>
-    </div>
-  )
-}
-
 function ScrollManager() {
   const location = useLocation()
 
@@ -211,44 +175,128 @@ function ScrollManager() {
 
 function Header() {
   const siteContent = useSiteContent()
+  const location = useLocation()
+  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false)
   const navClass = ({ isActive }) =>
     [
       'rounded-full px-4 py-2 text-sm font-medium transition',
       isActive ? 'bg-white/15 text-white shadow-lg shadow-slate-950/20 ring-1 ring-white/20' : 'text-white/85 hover:bg-white/10 hover:text-white',
     ].join(' ')
 
+  useEffect(() => {
+    setIsMobileMenuOpen(false)
+  }, [location.pathname, location.hash])
+
   return (
     <header className="sticky top-0 z-40">
       <div className={`${shellClass} pt-4`}>
-        <div className="flex flex-col gap-4 rounded-[2rem] border border-white/15 bg-slate-950/45 px-5 py-4 text-white shadow-[0_20px_60px_rgba(15,23,42,0.18)] backdrop-blur-2xl sm:flex-row sm:items-center sm:justify-between">
-          <Link to="/" className="flex items-center gap-3">
-            <span className="inline-flex h-11 w-11 items-center justify-center rounded-2xl bg-gradient-to-br from-cyan-400 via-sky-400 to-fuchsia-400 text-lg font-semibold text-white shadow-lg shadow-cyan-200/70">
-              TL
-            </span>
-            <span>
-              <span className="block text-lg font-semibold tracking-tight text-white">
-                {siteContent.brand}
+        <div className="rounded-[2rem] border border-white/15 bg-slate-950/45 px-5 py-4 text-white shadow-[0_20px_60px_rgba(15,23,42,0.18)] backdrop-blur-2xl">
+          <div className="flex items-center gap-4">
+            <Link to="/" className="flex items-center gap-3">
+              <span className="inline-flex h-11 w-11 items-center justify-center rounded-2xl bg-gradient-to-br from-cyan-400 via-sky-400 to-fuchsia-400 text-lg font-semibold text-white shadow-lg shadow-cyan-200/70">
+                FR
               </span>
-              <span className="block text-sm text-white/70">Bright escapes, curated smoothly.</span>
-            </span>
-          </Link>
-          <nav className="flex flex-wrap items-center gap-2">
-            <NavLink to="/" end className={navClass}>
+              <span>
+                <span className="block text-lg font-semibold tracking-tight text-white">
+                  {siteContent.brand}
+                </span>
+                <span className="block text-sm text-white/70">Your Tagline</span>
+              </span>
+            </Link>
+
+            <button
+              type="button"
+              className="ml-auto inline-flex h-11 w-11 items-center justify-center rounded-full border border-white/15 bg-white/10 text-white transition hover:bg-white/15 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white sm:hidden"
+              aria-expanded={isMobileMenuOpen}
+              aria-controls="mobile-navigation"
+              onClick={() => setIsMobileMenuOpen((value) => !value)}
+            >
+              <span aria-hidden="true" className="text-xl leading-none">
+                {isMobileMenuOpen ? '×' : '☰'}
+              </span>
+            </button>
+
+            <nav className="hidden flex-1 items-center justify-center gap-2 sm:flex">
+              <NavLink to="/" end className={navClass}>
+                Home
+              </NavLink>
+              <Link to="/#about" className="rounded-full px-4 py-2 text-sm font-medium text-white/85 transition hover:bg-white/10 hover:text-white">
+                About
+              </Link>
+              <NavLink to="/packages" className={navClass}>
+                Packages
+              </NavLink>
+              <NavLink to="/upcoming-tours" className={navClass}>
+                Upcoming tours
+              </NavLink>
+              <Link to="/#reviews" className="rounded-full px-4 py-2 text-sm font-medium text-white/85 transition hover:bg-white/10 hover:text-white">
+                Reviews
+              </Link>
+              <NavLink to="/contact" className={navClass}>
+                Contact
+              </NavLink>
+            </nav>
+          </div>
+
+          <nav
+            id="mobile-navigation"
+            className={`mt-4 grid gap-2 sm:hidden ${isMobileMenuOpen ? 'grid' : 'hidden'}`}
+          >
+            <NavLink
+              to="/"
+              end
+              className={({ isActive }) =>
+                [
+                  'rounded-2xl px-4 py-3 text-sm font-semibold transition',
+                  isActive ? 'bg-white/15 text-white ring-1 ring-white/20' : 'bg-white/5 text-white/85 hover:bg-white/10 hover:text-white',
+                ].join(' ')
+              }
+            >
               Home
             </NavLink>
-            <Link to="/#about" className="rounded-full px-4 py-2 text-sm font-medium text-white/85 transition hover:bg-white/10 hover:text-white">
+            <Link
+              to="/#about"
+              className="rounded-2xl bg-white/5 px-4 py-3 text-sm font-semibold text-white/85 transition hover:bg-white/10 hover:text-white"
+            >
               About
             </Link>
-            <NavLink to="/packages" className={navClass}>
+            <NavLink
+              to="/packages"
+              className={({ isActive }) =>
+                [
+                  'rounded-2xl px-4 py-3 text-sm font-semibold transition',
+                  isActive ? 'bg-white/15 text-white ring-1 ring-white/20' : 'bg-white/5 text-white/85 hover:bg-white/10 hover:text-white',
+                ].join(' ')
+              }
+            >
               Packages
             </NavLink>
-            <NavLink to="/upcoming-tours" className={navClass}>
+            <NavLink
+              to="/upcoming-tours"
+              className={({ isActive }) =>
+                [
+                  'rounded-2xl px-4 py-3 text-sm font-semibold transition',
+                  isActive ? 'bg-white/15 text-white ring-1 ring-white/20' : 'bg-white/5 text-white/85 hover:bg-white/10 hover:text-white',
+                ].join(' ')
+              }
+            >
               Upcoming tours
             </NavLink>
-            <Link to="/#reviews" className="rounded-full px-4 py-2 text-sm font-medium text-white/85 transition hover:bg-white/10 hover:text-white">
+            <Link
+              to="/#reviews"
+              className="rounded-2xl bg-white/5 px-4 py-3 text-sm font-semibold text-white/85 transition hover:bg-white/10 hover:text-white"
+            >
               Reviews
             </Link>
-            <NavLink to="/contact" className={navClass}>
+            <NavLink
+              to="/contact"
+              className={({ isActive }) =>
+                [
+                  'rounded-2xl px-4 py-3 text-sm font-semibold transition',
+                  isActive ? 'bg-white/15 text-white ring-1 ring-white/20' : 'bg-white/5 text-white/85 hover:bg-white/10 hover:text-white',
+                ].join(' ')
+              }
+            >
               Contact
             </NavLink>
           </nav>
@@ -284,10 +332,10 @@ function HomePage() {
         description="Discover upcoming tours, curated packages, and premium destination planning with Fly With Ranjita."
       />
 
-      <section className="relative left-1/2 right-1/2 -mx-[50vw] -mt-32 w-screen overflow-hidden border-y border-white/30 bg-slate-950 sm:-mt-36 lg:-mt-40">
+      <section className="relative left-1/2 right-1/2 -mx-[50vw] -mt-52 w-screen overflow-hidden border-y border-white/30 bg-slate-950 sm:-mt-36 lg:-mt-40">
         {siteContent.heroVideo ? (
           <video
-            className="h-[36rem] w-full object-cover sm:h-[46rem] lg:h-[54rem]"
+            className="h-[50rem] w-full object-cover object-bottom sm:h-[46rem] sm:object-center lg:h-[54rem]"
             src={siteContent.heroVideo}
             poster={siteContent.heroImage}
             aria-label="Hero background video showing travel destinations"
@@ -296,20 +344,22 @@ function HomePage() {
             muted
             loop
             playsInline
-            preload="metadata"
+            preload="auto"
           />
         ) : (
-          <img src={siteContent.heroImage} alt="Travel highlights" className="h-[36rem] w-full object-cover sm:h-[46rem] lg:h-[54rem]" loading="eager" fetchPriority="high" />
+          <img src={siteContent.heroImage} alt="Travel highlights" className="h-[50rem] w-full object-cover object-bottom sm:h-[46rem] sm:object-center lg:h-[54rem]" loading="eager" fetchPriority="high" />
         )}
         <div className="absolute inset-0 bg-gradient-to-r from-slate-950/80 via-slate-900/55 to-slate-900/15" />
-        <div className={`${shellClass} absolute inset-0 flex items-center`}>
-          <div className="max-w-3xl space-y-5 text-white">
+        <div className={`${shellClass} absolute inset-0 flex items-center justify-center text-center lg:justify-start lg:text-left`}>
+          <div className="max-w-3xl space-y-5 text-white lg:max-w-2xl">
             <p className="inline-flex rounded-full border border-white/30 bg-white/20 px-4 py-2 text-xs font-semibold uppercase tracking-[0.22em] backdrop-blur-xl">
               {siteContent.heroTagline}
             </p>
-            <h1 className="text-4xl font-semibold tracking-tight sm:text-5xl lg:text-6xl">Fly With Ranjita</h1>
+            <h1 className="text-5xl font-extrabold tracking-tight text-white/75 sm:text-6xl lg:text-7xl">
+              Fly With Ranjita
+            </h1>
             <p className="text-base leading-7 text-slate-100 sm:text-lg">{siteContent.heroDescription}</p>
-            <div className="flex flex-wrap gap-3">
+            <div className="flex flex-wrap justify-center gap-3 lg:justify-start">
               <Link
                 to="/upcoming-tours"
                 className="rounded-full border border-white/20 bg-slate-950/55 px-6 py-3 text-sm font-semibold text-white shadow-lg shadow-slate-950/20 backdrop-blur-xl transition hover:-translate-y-0.5 hover:bg-slate-950/70"

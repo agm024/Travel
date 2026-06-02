@@ -1,9 +1,9 @@
 export const siteContent = {
-  brand: 'Travel Luxe',
+  brand: 'Fly With Ranjita',
   heroImage:
     'https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=1400&q=80',
   heroVideo:
-    'https://cdn.coverr.co/videos/coverr-an-aerial-view-of-the-sea-1579/1080p.mp4',
+    'https://player.cloudinary.com/embed/?cloud_name=dohwzrzas&public_id=Home_-_Fly_With_Ranjita_cg10zl',
   destinations: ['Japan', 'Italy', 'Iceland', 'Switzerland', 'Thailand'],
   months: ['January', 'March', 'May', 'July', 'September', 'November'],
   stats: [
@@ -13,7 +13,7 @@ export const siteContent = {
   ],
   about: {
     description:
-      'Travel Luxe designs premium trips that stay easy to navigate, visually calm, and practical at every step from inspiration to departure.',
+      'Fly With Ranjita designs premium trips that stay easy to navigate, visually calm, and practical at every step from inspiration to departure.',
     points: [
       {
         icon: '✦',
@@ -59,11 +59,11 @@ export const siteContent = {
     },
   ],
   contact: {
-    phone: '+91 99999 99999',
-    email: 'support@travelluxe.example',
+    phone: '+91 91707 03970',
+    email: 'flywithranjitaa@gmail.com',
     address: 'Skyline Business Hub, Mumbai, India',
     hours: 'Mon - Sat · 9:00 AM to 7:00 PM IST',
-    whatsapp: 'https://wa.me/919999999999?text=Hi%2C%20I%27d%20like%20to%20plan%20a%20trip.',
+    whatsapp: 'https://wa.me/919170703970?text=Hi%2C%20I%27d%20like%20to%20plan%20a%20trip.',
     intro:
       'Reach out for honeymoon plans, celebratory escapes, premium family holidays, or fully custom itineraries.',
     promises: [
